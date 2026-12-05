@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
-const servicesUrl =
-  "https://portfolio-backend-dfei.onrender.com/api/services";
+import { apiUrl, authorizedFetch } from "../api";
+
+const servicesUrl = apiUrl("services");
 
 function ManageServices() {
   const [services, setServices] = useState(null);
@@ -48,7 +49,7 @@ function ManageServices() {
         ? `${servicesUrl}/${editingService.id}`
         : servicesUrl;
 
-      const response = await fetch(url, {
+      const response = await authorizedFetch(url, {
         method: editingService ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(service),
@@ -82,7 +83,7 @@ function ManageServices() {
     setIsBusy(true);
 
     try {
-      const response = await fetch(`${servicesUrl}/${service.id}`, {
+      const response = await authorizedFetch(`${servicesUrl}/${service.id}`, {
         method: "DELETE",
       });
 

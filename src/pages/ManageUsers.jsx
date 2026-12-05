@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
 
-const usersUrl = "https://portfolio-backend-dfei.onrender.com/api/users";
+import { apiUrl, authorizedFetch } from "../api";
+
+import { useAuth } from "../authContext";
+
+const usersUrl = apiUrl("users");
 
 function ManageUsers() {
+  const { session } = useAuth();
   const [users, setUsers] = useState(null);
   const [editingUser, setEditingUser] = useState(null);
   const [error, setError] = useState("");
@@ -39,6 +44,7 @@ function ManageUsers() {
       lastname: fields.get("lastname").trim(),
       email: fields.get("email").trim(),
     };
+    if (!editingUser) user.password = fields.get("password");
 
     if (!user.firstname || !user.lastname || !user.email) {
       setError("Please fill in all three fields.");
@@ -50,13 +56,13 @@ function ManageUsers() {
 
     try {
       const url = editingUser ? `${usersUrl}/${editingUser.id}` : usersUrl;
-      const response = await fetch(url, {
+      const response = await authorizedFetch(url, {
         method: editingUser ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(user),
       });
 
-      if (!response.ok) throw new Error();
+      if (!response.ok) throw new Error((await response.json()).message);
 
       if (editingUser) {
         setUsers((current) =>
@@ -70,8 +76,8 @@ function ManageUsers() {
         setUsers((current) => [...current, result.data]);
         form.reset();
       }
-    } catch {
-      setError("Could not save the user. Please try again.");
+    } catch (error) {
+      setError(error.message || "Could not save the user. Please try again.");
     } finally {
       setIsBusy(false);
     }
@@ -84,13 +90,13 @@ function ManageUsers() {
     setIsBusy(true);
 
     try {
-      const response = await fetch(`${usersUrl}/${user.id}`, {
+      const response = await authorizedFetch(`${usersUrl}/${user.id}`, {
         method: "DELETE",
       });
 
       if (!response.ok) throw new Error();
 
-      setUsers((current) => current.filter((item) => item.id !== user.id));
+      window.dispatchEvent(new Event("portfolio:session-expired"));
     } catch {
       setError("Could not delete the user. Please try again.");
     } finally {
@@ -138,6 +144,15 @@ function ManageUsers() {
           </label>
         </p>
 
+        {!editingUser && (
+          <p>
+            <label>
+              Password{" "}
+              <input name="password" type="password" autoComplete="new-password" minLength={8} required />
+            </label>
+          </p>
+        )}
+
         <button type="submit" disabled={users === null || isBusy}>
           {editingUser ? "Save Changes" : "Add User"}
         </button>{" "}
@@ -164,20 +179,20 @@ function ManageUsers() {
           <li key={user.id}>
             <strong>{user.firstname} {user.lastname}</strong>{" "}
             ({user.email}){" "}
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => selectUser(user)}
-            >
-              Edit
-            </button>{" "}
-            <button
-              type="button"
-              disabled={isBusy || editingUser !== null}
-              onClick={() => deleteUser(user)}
-            >
-              Delete
-            </button>
+            {session.userId === user.id && (
+              <>
+                <button type="button" disabled={isBusy} onClick={() => selectUser(user)}>
+                  Edit
+                </button>{" "}
+                <button
+                  type="button"
+                  disabled={isBusy || editingUser !== null}
+                  onClick={() => deleteUser(user)}
+                >
+                  Delete
+                </button>
+              </>
+            )}
           </li>
         ))}
       </ul>

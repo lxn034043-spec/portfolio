@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
-const projectsUrl =
-  "https://portfolio-backend-dfei.onrender.com/api/projects";
+import { apiUrl, authorizedFetch } from "../api";
+
+const projectsUrl = apiUrl("projects");
 
 function ManageProjects() {
   const [projects, setProjects] = useState(null);
@@ -54,7 +55,13 @@ function ManageProjects() {
       title: fields.get("title").trim(),
       description: fields.get("description").trim(),
       completion: fields.get("completion") || null,
+      role: fields.get("role").trim(),
+      outcome: fields.get("outcome").trim(),
+      status: fields.get("status").trim(),
+      completionYear: fields.get("completionYear") || null,
       image: fields.get("image").trim(),
+      imageAlt: fields.get("imageAlt").trim(),
+      openImage: fields.has("openImage"),
     };
 
     if (!project.title) {
@@ -70,7 +77,7 @@ function ManageProjects() {
         ? `${projectsUrl}/${editingProject.id}`
         : projectsUrl;
 
-      const response = await fetch(url, {
+      const response = await authorizedFetch(url, {
         method: editingProject ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(project),
@@ -110,7 +117,7 @@ function ManageProjects() {
     setIsDeleting(true);
 
     try {
-      const response = await fetch(`${projectsUrl}/${project.id}`, {
+      const response = await authorizedFetch(`${projectsUrl}/${project.id}`, {
         method: "DELETE",
       });
 
@@ -158,6 +165,27 @@ function ManageProjects() {
 
         <p>
           <label>
+            My Role{" "}
+            <textarea name="role" defaultValue={editingProject?.role ?? ""} />
+          </label>
+        </p>
+
+        <p>
+          <label>
+            Outcome{" "}
+            <textarea name="outcome" defaultValue={editingProject?.outcome ?? ""} />
+          </label>
+        </p>
+
+        <p>
+          <label>
+            Status{" "}
+            <input name="status" defaultValue={editingProject?.status ?? ""} />
+          </label>
+        </p>
+
+        <p>
+          <label>
             Completion Date{" "}
             <input
               name="completion"
@@ -169,12 +197,39 @@ function ManageProjects() {
 
         <p>
           <label>
+            Completion Year (if the date is unknown){" "}
+            <input
+              name="completionYear"
+              type="number"
+              min="1900"
+              max="9999"
+              defaultValue={editingProject?.completionYear ?? ""}
+            />
+          </label>
+        </p>
+
+        <p>
+          <label>
             Image URL{" "}
             <input
               name="image"
-              type="url"
+              placeholder="https://example.com/image.jpg or /image.jpg"
               defaultValue={editingProject?.image ?? ""}
             />
+          </label>
+        </p>
+
+        <p>
+          <label>
+            Image Description{" "}
+            <input name="imageAlt" defaultValue={editingProject?.imageAlt ?? ""} />
+          </label>
+        </p>
+
+        <p>
+          <label>
+            <input name="openImage" type="checkbox" defaultChecked={editingProject?.openImage ?? false} />{" "}
+            Open the project image in a new tab
           </label>
         </p>
 

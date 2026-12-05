@@ -1,32 +1,21 @@
+import useCatalog from "./useCatalog";
+
 function Services() {
+  const { items: services, failed } = useCatalog("services");
+
   return (
-    <div className="services-page">
+    <main className="services-page">
       <h1>My Services</h1>
-
-      <div className="service-card">
-        <h2>Web Development</h2>
-        <p>
-          I can develop simple and responsive websites using
-          HTML, CSS, JavaScript, and React.
-        </p>
-      </div>
-
-      <div className="service-card">
-        <h2>Software Development</h2>
-        <p>
-          I can create basic software applications and programming
-          solutions using Java and Python.
-        </p>
-      </div>
-
-      <div className="service-card">
-        <h2>Embedded Systems Projects</h2>
-        <p>
-          I have experience working with ESP32 boards, sensors,
-          cameras, and basic embedded system development.
-        </p>
-      </div>
-    </div>
+      {failed && <p role="alert">Could not load services. Please refresh and try again.</p>}
+      {!failed && services === null && <p role="status">Loading services...</p>}
+      {services?.length === 0 && <p>No services yet.</p>}
+      {services?.map((service) => (
+        <article className="service-card" key={service.id}>
+          <h2>{service.title}</h2>
+          {service.description && <p>{service.description}</p>}
+        </article>
+      ))}
+    </main>
   );
 }
 

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
-const referencesUrl =
-  "https://portfolio-backend-dfei.onrender.com/api/references";
+import { apiUrl, authorizedFetch } from "../api";
+
+const referencesUrl = apiUrl("references");
 
 function ManageReferences() {
   const [references, setReferences] = useState(null);
@@ -55,7 +56,7 @@ function ManageReferences() {
         ? `${referencesUrl}/${editingReference.id}`
         : referencesUrl;
 
-      const response = await fetch(url, {
+      const response = await authorizedFetch(url, {
         method: editingReference ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(reference),
@@ -89,7 +90,7 @@ function ManageReferences() {
     setIsBusy(true);
 
     try {
-      const response = await fetch(`${referencesUrl}/${reference.id}`, {
+      const response = await authorizedFetch(`${referencesUrl}/${reference.id}`, {
         method: "DELETE",
       });
 
